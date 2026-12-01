@@ -13,8 +13,9 @@ export function saveTheme(theme, storageProvider = () => globalThis.localStorage
   try {
     const storage = storageProvider()
     if (!storage || typeof storage.setItem !== 'function') return false
-    storage.setItem(THEME_KEY, theme === 'dark' ? 'dark' : 'light')
-    return true
+    const value = theme === 'dark' ? 'dark' : 'light'
+    storage.setItem(THEME_KEY, value)
+    return storage.getItem(THEME_KEY) === value
   } catch {
     // Preserve the active in-memory theme when persistence is unavailable.
     return false

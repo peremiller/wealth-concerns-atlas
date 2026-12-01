@@ -105,3 +105,11 @@ test('private browsing and disabled storage must not crash theme rendering', asy
   assert.equal(saveTheme('dark', () => null), false, 'missing storage must not claim persistence')
   assert.equal(saveTheme('light', () => ({})), false, 'storage without a setter cannot persist')
 })
+
+
+test('theme save requires successful storage readback', async () => {
+  const { saveTheme } = await import('../src/lib/themeStorage.js')
+  assert.equal(saveTheme('dark', () => ({ getItem: () => 'light', setItem: () => {} })), false)
+  assert.equal(saveTheme('dark', () => ({ getItem: () => { throw new Error('read denied') }, setItem: () => {} })), false)
+  assert.equal(saveTheme('dark', () => ({ setItem: () => {} })), false)
+})
