@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useData } from './lib/data.js'
 import { useUrlState } from './lib/useUrlState.js'
+import { loadTheme, saveTheme } from './lib/themeStorage.js'
 import Dashboard from './components/Dashboard.jsx'
 import Explore from './components/Explore.jsx'
 import Compare from './components/Compare.jsx'
@@ -16,11 +17,12 @@ const VIEWS = [
 export default function App() {
   const { data, error } = useData()
   const [state, update, reset, navigate] = useUrlState()
-  const [theme, setTheme] = useState(() => localStorage.getItem('wc-theme') || 'light')
+  const [theme, setTheme] = useState(loadTheme)
+  const [themePersistenceFailed, setThemePersistenceFailed] = useState(false)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('wc-theme', theme)
+    setThemePersistenceFailed(!saveTheme(theme))
   }, [theme])
 
   const setView = view => navigate({ view })
@@ -52,6 +54,7 @@ export default function App() {
       </header>
 
       <main className="wrap" id="main-content" tabIndex={-1}>
+        {themePersistenceFailed && <p className="empty" role="status">Theme applied for this session, but your preference could not be saved.</p>}
         {error && <p className="empty" role="alert">{error} — run via the dev server or a static host.</p>}
         {!data && !error && <p className="loading" role="status" aria-live="polite">Loading 2,880 solutions…</p>}
         {data && state.view === 'dashboard' && <Dashboard data={data} theme={theme} state={state} update={update} reset={reset} />}
